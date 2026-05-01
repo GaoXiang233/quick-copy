@@ -1,17 +1,31 @@
 {
   "manifest_version": 3,
   "name": "快捷复制",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "author": "LazzyFatty",
-  "description": "右键菜单快速复制链接文本和地址",
+  "description": "右键菜单快速复制链接文本和地址，支持自定义格式和历史记录",
   "permissions": [
     "contextMenus",
     "scripting",
-    "activeTab"
+    "activeTab",
+    "storage"
   ],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "快捷复制 - 历史记录",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/options.html",
+    "open_in_tab": true
   },
   "icons": {
     "16": "icons/icon16.png",

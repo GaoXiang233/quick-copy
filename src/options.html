@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快捷复制 - 设置</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .content {
+      padding: 30px;
+    }
+
+    .section {
+      margin-bottom: 35px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 2px;
+    }
+
+    .format-option {
+      display: flex;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .format-option:hover {
+      border-color: #667eea;
+      background: #fafbff;
+    }
+
+    .format-option.active {
+      border-color: #667eea;
+      background: #f0f3ff;
+    }
+
+    .format-option input[type="radio"] {
+      margin-right: 12px;
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: #667eea;
+    }
+
+    .format-option label {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .format-label {
+      font-weight: 600;
+      color: #333;
+      font-size: 15px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .format-desc {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .format-example {
+      font-size: 12px;
+      color: #888;
+      background: #f5f5f5;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-family: Consolas, Monaco, monospace;
+    }
+
+    .custom-format-container {
+      margin-top: 12px;
+      padding: 16px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .custom-format-container.visible {
+      display: block;
+    }
+
+    .custom-format-label {
+      font-size: 13px;
+      color: #333;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .custom-format-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: Consolas, Monaco, monospace;
+      transition: border-color 0.2s;
+    }
+
+    .custom-format-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .format-hint {
+      font-size: 12px;
+      color: #888;
+      margin-top: 8px;
+    }
+
+    .format-hint code {
+      background: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #667eea;
+      font-weight: 500;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-info {
+      flex: 1;
+    }
+
+    .setting-label {
+      font-size: 15px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .setting-desc {
+      font-size: 13px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .setting-control {
+      margin-left: 20px;
+    }
+
+    select, input[type="number"] {
+      padding: 8px 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #333;
+      background: white;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    input[type="number"] {
+      width: 80px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #666;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #333;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      background: #4CAF50;
+    }
+
+    .toast.error {
+      background: #F44336;
+    }
+
+    .history-preview {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .preview-label {
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .preview-content {
+      background: white;
+      padding: 10px;
+      border-radius: 6px;
+      font-family: Consolas, Monaco, monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>快捷复制</h1>
+      <p>自定义您的复制体验</p>
+    </div>
+
+    <div class="content">
+      <div class="section">
+        <div class="section-title">复制格式设置</div>
+        
+        <div class="format-option active" data-format="text_url">
+          <input type="radio" name="copyFormat" id="format-text_url" value="text_url" checked>
+          <label for="format-text_url">
+            <span class="format-label">文本 + URL（默认）</span>
+            <span class="format-desc">同时复制链接文本和地址，文本在前，URL 在后</span>
+            <div class="format-example">示例文本
+https://example.com/page</div>
+          </label>
+        </div>
+
+        <div class="format-option" data-format="text_only">
+          <input type="radio" name="copyFormat" id="format-text_only" value="text_only">
+          <label for="format-text_only">
+            <span class="format-label">仅文本</span>
+            <span class="format-desc">只复制链接的显示文本，不包含 URL</span>
+            <div class="format-example">示例文本</div>
+          </label>
+        </div>
+
+        <div class="format-option" data-format="url_only">
+          <input type="radio" name="copyFormat" id="format-url_only" value="url_only">
+          <label for="format-url_only">
+            <span class="format-label">仅 URL</span>
+            <span class="format-desc">只复制链接地址，不包含显示文本</span>
+            <div class="format-example">https://example.com/page</div>
+          </label>
+        </div>
+
+        <div class="format-option" data-format="custom">
+          <input type="radio" name="copyFormat" id="format-custom" value="custom">
+          <label for="format-custom">
+            <span class="format-label">自定义拼接格式</span>
+            <span class="format-desc">使用占位符自由定义您想要的复制格式</span>
+          </label>
+        </div>
+
+        <div class="custom-format-container" id="customFormatContainer">
+          <div class="custom-format-label">自定义格式模板</div>
+          <input type="text" class="custom-format-input" id="customFormat" placeholder="例如：[{text}]({url})" value="">
+          <div class="format-hint">
+            可用占位符：<code>{text}</code> 链接文本，<code>{url}</code> 链接地址，<code>\n</code> 换行
+          </div>
+          <div class="history-preview" id="formatPreview">
+            <div class="preview-label">预览效果：</div>
+            <div class="preview-content" id="previewContent"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">历史记录设置</div>
+        
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">保留历史记录条数</div>
+            <div class="setting-desc">设置本地缓存的最大历史记录数量，最多 0-100 条</div>
+          </div>
+          <div class="setting-control">
+            <input type="number" id="historyLimit" min="0" max="100" value="20">
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">启用历史记录</div>
+            <div class="setting-desc">关闭后将不再记录复制历史</div>
+          </div>
+          <div class="setting-control">
+            <label style="display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" id="enableHistory" checked>
+              <span>启用</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">反馈提示设置</div>
+        
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">提示显示位置</div>
+            <div class="setting-desc">选择复制成功提示的显示位置</div>
+          </div>
+          <div class="setting-control">
+            <select id="notificationPosition">
+              <option value="top_right">右上角</option>
+              <option value="top_left">左上角</option>
+              <option value="bottom_right">右下角</option>
+              <option value="bottom_left">左下角</option>
+              <option value="center">屏幕中央</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">提示停留时长</div>
+            <div class="setting-desc">设置提示框显示的时间（毫秒）</div>
+          </div>
+          <div class="setting-control">
+            <input type="number" id="notificationDuration" min="500" max="5000" step="100" value="1500">
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">显示详细提示</div>
+            <div class="setting-desc">显示复制来源（如 DOM 复制、原生文本等）</div>
+          </div>
+          <div class="setting-control">
+            <label style="display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" id="showDetailedNotification">
+              <span>显示</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">链接识别设置</div>
+        
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">动态链接监测</div>
+            <div class="setting-desc">监测页面中的动态插入和懒加载链接（可能影响性能）</div>
+          </div>
+          <div class="setting-control">
+            <label style="display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" id="enableDynamicLinkDetection" checked>
+              <span>启用</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn btn-secondary" id="resetBtn">恢复默认设置</button>
+        <button class="btn btn-primary" id="saveBtn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>
