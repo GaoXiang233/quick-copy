@@ -11,6 +11,41 @@ const DEFAULT_SETTINGS = {
 
 let currentSettings = { ...DEFAULT_SETTINGS };
 
+function normalizeWhitespace(text) {
+  if (!text) return '';
+  
+  let result = text;
+  
+  result = result.replace(/\u00A0/g, ' ');
+  
+  result = result.replace(/[\t\r]/g, '');
+  
+  result = result.replace(/\n\s*\n\s*\n/g, '\n\n');
+  
+  const lines = result.split('\n');
+  const cleanedLines = lines.map(line => {
+    let trimmed = line.trim();
+    trimmed = trimmed.replace(/\s{2,}/g, ' ');
+    return trimmed;
+  }).filter(line => line.length > 0);
+  
+  return cleanedLines.join('\n');
+}
+
+function smartCleanText(text) {
+  if (!text) return '';
+  
+  let result = text;
+  
+  result = result.replace(/[\u200B-\u200D\uFEFF]/g, '');
+  
+  result = result.replace(/\n\s*\n\s*\n/g, '\n\n');
+  
+  result = normalizeWhitespace(result);
+  
+  return result;
+}
+
 chrome.runtime.onInstalled.addListener(async () => {
   await loadSettings();
   
@@ -72,11 +107,14 @@ function formatCopyText(text, url, settings) {
   const format = settings.copyFormat || 'text_url';
   const customTemplate = settings.customFormat || '{text}\n{url}';
   
+  const cleanedText = smartCleanText(text);
+  const validText = (cleanedText && !/^https?:\/\/|^\W*www\./i.test(cleanedText)) ? cleanedText : '';
+  
   let result = '';
   
   switch (format) {
     case 'text_only':
-      result = text || url;
+      result = validText || url;
       break;
     case 'url_only':
       result = url;
@@ -84,13 +122,13 @@ function formatCopyText(text, url, settings) {
     case 'custom':
       result = customTemplate
         .replace(/\\n/g, '\n')
-        .replace(/\{text\}/g, text || '')
+        .replace(/\{text\}/g, validText || '')
         .replace(/\{url\}/g, url);
       break;
     case 'text_url':
     default:
-      if (text && !/^https?:\/\/|^\W*www\./i.test(text)) {
-        result = `${text}\n${url}`;
+      if (validText) {
+        result = `${validText}\n${url}`;
       } else {
         result = url;
       }

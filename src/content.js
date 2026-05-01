@@ -20,6 +20,51 @@ let dynamicObserver = null;
 let notificationTimeout = null;
 let currentNotification = null;
 
+function normalizeWhitespace(text) {
+  if (!text) return '';
+  
+  let result = text;
+  
+  result = result.replace(/\u00A0/g, ' ');
+  
+  result = result.replace(/[\t\r]/g, '');
+  
+  result = result.replace(/\n\s*\n\s*\n/g, '\n\n');
+  
+  const lines = result.split('\n');
+  const cleanedLines = lines.map(line => {
+    let trimmed = line.trim();
+    trimmed = trimmed.replace(/\s{2,}/g, ' ');
+    return trimmed;
+  }).filter(line => line.length > 0);
+  
+  return cleanedLines.join('\n');
+}
+
+function smartCleanText(text) {
+  if (!text) return '';
+  
+  let result = text;
+  
+  result = result.replace(/[\u200B-\u200D\uFEFF]/g, '');
+  
+  result = result.replace(/\n\s*\n\s*\n/g, '\n\n');
+  
+  result = normalizeWhitespace(result);
+  
+  return result;
+}
+
+function extractCleanText(element) {
+  if (!element) return '';
+  
+  if (element.innerText !== undefined) {
+    return smartCleanText(element.innerText);
+  }
+  
+  return smartCleanText(element.textContent);
+}
+
 function getPositionStyles(position) {
   const styles = {
     top_right: 'top: 20px; right: 20px;',
@@ -140,8 +185,10 @@ function formatCopyText(text, url) {
   const format = currentSettings.copyFormat || 'text_url';
   const customTemplate = currentSettings.customFormat || '{text}\n{url}';
   
+  const cleanedText = smartCleanText(text);
+  const validText = (cleanedText && !/^https?:\/\/|^\W*www\./i.test(cleanedText)) ? cleanedText : '';
+  
   let result = '';
-  const validText = (text && !/^https?:\/\/|^\W*www\./i.test(text)) ? text : '';
   
   switch (format) {
     case 'text_only':
@@ -194,7 +241,7 @@ function findLinkByUrl(url) {
     try {
       const linkUrl = link.href.replace(/\/+$/, '');
       if (linkUrl === normalizedUrl) {
-        const text = link.textContent.trim();
+        const text = extractCleanText(link);
         if (text) {
           return { element: link, text: text };
         }
@@ -211,7 +258,7 @@ function findLinkByUrl(url) {
       if (computedStyle.cursor === 'pointer') {
         const onClick = el.getAttribute('onclick');
         if (onClick && onClick.includes(normalizedUrl)) {
-          const text = el.textContent.trim();
+          const text = extractCleanText(el);
           if (text) {
             return { element: el, text: text };
           }
@@ -234,7 +281,7 @@ function findLinkByClickPath(targetElement, url) {
       if (element.tagName === 'A' && element.href) {
         const linkUrl = element.href.replace(/\/+$/, '');
         if (linkUrl === normalizedUrl) {
-          const text = element.textContent.trim();
+          const text = extractCleanText(element);
           if (text) {
             return { element: element, text: text };
           }
@@ -306,9 +353,12 @@ chrome.runtime.onMessage.addListener(async (request, sender, sendResponse) => {
     debugLog('DOM搜索异常:', e);
   }
 
-  if (!finalText && fallbackText && !/^https?:\/\/|^\W*www\./i.test(fallbackText)) {
-    finalText = fallbackText;
-    sourceType = 'fallback';
+  if (!finalText && fallbackText) {
+    const cleanedFallback = smartCleanText(fallbackText);
+    if (cleanedFallback && !/^https?:\/\/|^\W*www\./i.test(cleanedFallback)) {
+      finalText = cleanedFallback;
+      sourceType = 'fallback';
+    }
   }
 
   const contentToCopy = formatCopyText(finalText, url);
